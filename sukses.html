@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Pendaftaran Berhasil</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="header">
+    <h1>Pendaftaran Berhasil ✅</h1>
+    <p class="event-info">Terima kasih, data Anda sudah terkirim</p>
+</div>
+
+<div class="ringkasan">
+    <h3>Ringkasan Pendaftaran</h3>
+    <pre id="ringkasanData"></pre>
+</div>
+
+<div class="ringkasan">
+    <p>
+        📩 Silakan kirimkan <b>bukti pembayaran</b> (jika ada)
+        atau lakukan konfirmasi lebih lanjut ke panitia.
+    </p>
+</div>
+
+<p class="center">
+    <a href="https://wa.me/6282142011009" class="btn-primary">
+        Hubungi Panitia via WhatsApp
+    </a>
+</p>
+
+<p class="center mt-16">
+    <a href="index.html">⬅️ Kembali ke Halaman Utama</a>
+</p>
+
+<script>
+const data = localStorage.getItem("dataPendaftaran");
+const box = document.getElementById("ringkasanData");
+
+if (data) {
+    box.textContent = data;
+} else {
+    box.textContent = "Data pendaftaran tidak ditemukan.";
+}
+</script>
+
+</body>
+</html>

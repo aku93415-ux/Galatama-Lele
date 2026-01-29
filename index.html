@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Lomba Galatama Lele</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header fade-up">
+    <h1>Lomba Galatama Lele</h1>
+    <p>Ayo ikuti lomba galatama lele dengan hadiah menarik dan persaingan seru!</p>
+</header>
+
+<section class="fade-up">
+    <h2>Informasi Lomba</h2>
+    <p><b>Tanggal :</b> <span id="tanggalEvent"></span></p>
+    <p><b>Jam :</b> <span id="jamEvent"></span></p>
+    <p><b>Biaya :</b> Rp50.000</p>
+
+    <p>
+        <b>Slot Lapak :</b>
+        <span id="slotTerisi">0</span> /
+        <span id="slotTotal">60</span>
+    </p>
+
+    <div id="badgeSlot" class="badge hidden"></div>
+</section>
+
+<section class="fade-up">
+    <h2>Lokasi</h2>
+    <p>Kolam Lele Bahagia</p>
+    <a href="https://maps.app.goo.gl/1ukVGxqoQ3jDDPWa9"
+       target="_blank" rel="noopener noreferrer">
+        📍 Buka di Google Maps
+    </a>
+</section>
+
+<section class="fade-up">
+    <h2>Kontak Panitia</h2>
+    <p>
+        📞 WhatsApp :
+        <a href="https://wa.me/6282142011009" target="_blank" rel="noopener">
+            0821-4201-1009
+        </a>
+    </p>
+</section>
+
+<section class="btn-wrap fade-up">
+    <a href="pendaftaran.html" id="linkDaftar">
+        <button id="btnDaftar" class="btn-primary">
+            Daftar Sekarang
+        </button>
+    </a>
+</section>
+
+<script>
+/* ===== EVENT TIME (SINKRON) ===== */
+const eventDateTime = new Date("2026-01-30T20:00:00+07:00");
+
+document.getElementById("tanggalEvent").textContent =
+    eventDateTime.toLocaleDateString("id-ID", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+
+document.getElementById("jamEvent").textContent =
+    eventDateTime.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+    }) + " WIB";
+
+/* ===== SLOT (SINKRON FRONTEND) ===== */
+const TOTAL_SLOT = 60;
+let slotTerisi = parseInt(localStorage.getItem("slotTerisi")) || 0;
+
+const badgeSlot = document.getElementById("badgeSlot");
+const btnDaftar = document.getElementById("btnDaftar");
+const linkDaftar = document.getElementById("linkDaftar");
+
+document.getElementById("slotTotal").textContent = TOTAL_SLOT;
+document.getElementById("slotTerisi").textContent = slotTerisi;
+
+function updateSlot() {
+    const sisa = TOTAL_SLOT - slotTerisi;
+    badgeSlot.className = "badge hidden";
+
+    if (sisa <= 0) {
+        badgeSlot.textContent = "MOHON MAAF LAPAK SUDAH TERISI PENUH";
+        badgeSlot.classList.remove("hidden");
+        badgeSlot.classList.add("badge-danger");
+        setTimeout(() => badgeSlot.classList.add("show"), 10);
+
+        btnDaftar.textContent = "Mohon Maaf Lapak Sudah Terisi Penuh";
+        btnDaftar.disabled = true;
+        btnDaftar.classList.add("disabled");
+        linkDaftar.removeAttribute("href");
+        return;
+    }
+
+    if (sisa <= 5) {
+        badgeSlot.textContent = "Sisa " + sisa + " Lapak";
+        badgeSlot.classList.remove("hidden");
+        badgeSlot.classList.add("badge-warning");
+        setTimeout(() => badgeSlot.classList.add("show"), 10);
+    }
+}
+
+updateSlot();
+
+/* ===== SCROLL ANIMATION ===== */
+const fadeElements = document.querySelectorAll(".fade-up");
+const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+            entry.target.classList.add("show");
+        }
+    });
+}, { threshold: 0.1 });
+
+fadeElements.forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Pendaftaran Lomba Galatama Lele</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+    <h1>Lomba Galatama Lele</h1>
+    <p class="event-info">
+        📅 <span id="tanggalEvent"></span> • ⏰ <span id="jamEvent"></span> • 📍 Kolam Lele Bahagia
+    </p>
+</div>
+
+<!-- SUBTITLE -->
+<div class="subtitle">
+    <p>Isi data dengan benar</p>
+    <p>Pilih metode pembayaran sebelum mengirim</p>
+</div>
+
+<!-- RINGKASAN -->
+<div class="ringkasan">
+    <p><b>Biaya Pendaftaran:</b> Rp50.000 / lapak</p>
+</div>
+
+<form onsubmit="kirimWA(); return false;">
+
+    <!-- NAMA -->
+    <p>
+        <label for="nama">Nama Peserta</label>
+        <input type="text" id="nama" required>
+    </p>
+
+    <!-- WA -->
+    <p>
+        <label for="wa">Nomor WhatsApp</label>
+        <input type="tel" id="wa" required placeholder="08xxxxxxxxxx">
+    </p>
+
+    <!-- METODE -->
+    <p><b>Metode Pembayaran</b></p>
+
+    <p>
+        <input type="radio" id="bayarTunai" name="pembayaran" value="tunai">
+        <label for="bayarTunai">Tunai (langsung di lokasi)</label>
+    </p>
+
+    <p>
+        <input type="radio" id="bayarTransfer" name="pembayaran" value="transfer">
+        <label for="bayarTransfer">Transfer Bank</label>
+    </p>
+
+    <p>
+        <input type="radio" id="bayarQris" name="pembayaran" value="qris">
+        <label for="bayarQris">QRIS</label>
+    </p>
+
+    <!-- TRANSFER -->
+    <div id="info-transfer" class="hidden">
+        <h3>Transfer Bank</h3>
+        <p>BCA : 123456789 a.n Panitia Galatama</p>
+        <p>BRI : 987654321 a.n Panitia Galatama</p>
+
+        <p class="catatan-transfer">
+            ⚠️ <b>PENTING:</b><br>
+            Silakan lakukan pembayaran terlebih dahulu, lalu
+            <b>screenshot bukti pembayaran</b> Anda.<br>
+            Form upload bukti akan muncul setelah Anda
+            mencentang <i>“Saya sudah transfer”</i>.
+        </p>
+
+        <p>
+            <input type="checkbox" id="sudahTransfer">
+            <label for="sudahTransfer">Saya sudah transfer</label>
+        </p>
+
+        <div id="uploadBuktiTransfer" class="hidden">
+            <label for="buktiTransfer">Upload Bukti Transfer</label>
+            <input type="file" id="buktiTransfer" accept="image/*">
+        </div>
+    </div>
+
+    <!-- QRIS -->
+    <div id="info-qris" class="hidden">
+        <h3>Pembayaran QRIS</h3>
+
+        <img src="Qris.jpeg" alt="QRIS Panitia"
+             class="qris-thumb" onclick="bukaZoom()">
+
+        <p class="catatan-transfer">
+            ⚠️ <b>PENTING:</b><br>
+            Silakan lakukan pembayaran terlebih dahulu, lalu
+            <b>screenshot bukti pembayaran</b> Anda.<br>
+            Form upload bukti akan muncul setelah Anda
+            mencentang <i>“Saya sudah transfer”</i>.
+        </p>
+
+        <p>
+            <input type="checkbox" id="sudahQris">
+            <label for="sudahQris">Saya sudah bayar via QRIS</label>
+        </p>
+
+        <div id="uploadBuktiQris" class="hidden">
+            <label for="buktiQris">Upload Bukti Pembayaran QRIS</label>
+            <input type="file" id="buktiQris" accept="image/*">
+        </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <h3>Preview Pesan WhatsApp</h3>
+    <pre id="previewPesan"></pre>
+
+    <!-- BUTTON -->
+    <p>
+        <button type="submit" id="btnKirim" disabled>
+            Kirim Pendaftaran via WhatsApp
+        </button>
+    </p>
+
+</form>
+
+<!-- ZOOM QRIS -->
+<div id="zoomQris" class="zoom hidden" onclick="tutupZoom()">
+    <img src="Qris.jpeg" alt="QRIS Panitia">
+</div>
+
+<script>
+/* ================= EVENT TIME ================= */
+const eventDateTime = new Date("2026-01-30T20:00:00+07:00");
+
+tanggalEvent.textContent = eventDateTime.toLocaleDateString("id-ID", {
+    weekday: "long", day: "numeric", month: "long", year: "numeric"
+});
+jamEvent.textContent =
+    eventDateTime.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB";
+
+/* ================= ELEMENT ================= */
+const nama = document.getElementById("nama");
+const wa = document.getElementById("wa");
+const btnKirim = document.getElementById("btnKirim");
+const preview = document.getElementById("previewPesan");
+
+const infoTransfer = document.getElementById("info-transfer");
+const infoQris = document.getElementById("info-qris");
+
+const sudahTransfer = document.getElementById("sudahTransfer");
+const sudahQris = document.getElementById("sudahQris");
+
+const uploadTransfer = document.getElementById("uploadBuktiTransfer");
+const uploadQris = document.getElementById("uploadBuktiQris");
+
+const buktiTransfer = document.getElementById("buktiTransfer");
+const buktiQris = document.getElementById("buktiQris");
+
+/* ================= PREVIEW IMAGE ================= */
+function previewImage(input, imgId) {
+    const img = document.getElementById(imgId);
+    if (!input.files[0]) return;
+
+    const reader = new FileReader();
+    reader.onload = e => {
+        img.src = e.target.result;
+        img.classList.remove("hidden");
+    };
+    reader.readAsDataURL(input.files[0]);
+}
+
+buktiTransfer.onchange = () => {
+    previewImage(buktiTransfer, "previewTransfer");
+    updateForm();
+};
+
+buktiQris.onchange = () => {
+    previewImage(buktiQris, "previewQris");
+    updateForm();
+};
+
+/* ================= TIME REGISTER ================= */
+function getWaktuDaftar() {
+    const now = new Date();
+    return now.toLocaleDateString("id-ID", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+    }) + " " +
+    now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB";
+}
+
+/* ================= FORM LOGIC ================= */
+function updateForm() {
+    const metode = document.querySelector('input[name="pembayaran"]:checked');
+
+    infoTransfer.classList.add("hidden");
+    infoQris.classList.add("hidden");
+    uploadTransfer.classList.add("hidden");
+    uploadQris.classList.add("hidden");
+
+    let valid = nama.value && wa.value && metode;
+    let metodeText = "-";
+    let statusBayar = "BELUM BAYAR";
+
+    if (metode) {
+
+        if (metode.value === "tunai") {
+            metodeText = "TUNAI";
+            statusBayar = "BELUM BAYAR (BAYAR DI LOKASI)";
+        }
+
+        if (metode.value === "transfer") {
+            metodeText = "TRANSFER";
+            infoTransfer.classList.remove("hidden");
+
+            if (sudahTransfer.checked) {
+                uploadTransfer.classList.remove("hidden");
+
+                if (buktiTransfer.files.length > 0) {
+                    statusBayar = "SUDAH BAYAR";
+                } else {
+                    valid = false;
+                }
+            } else {
+                valid = false;
+            }
+        }
+
+        if (metode.value === "qris") {
+            metodeText = "QRIS";
+            infoQris.classList.remove("hidden");
+
+            if (sudahQris.checked) {
+                uploadQris.classList.remove("hidden");
+
+                if (buktiQris.files.length > 0) {
+                    statusBayar = "SUDAH BAYAR";
+                } else {
+                    valid = false;
+                }
+            } else {
+                valid = false;
+            }
+        }
+    }
+
+    btnKirim.disabled = !valid;
+
+    preview.textContent =
+`PENDAFTARAN GALATAMA LELE
+
+Nama Peserta : ${nama.value}
+No WhatsApp  : ${wa.value}
+Metode Bayar : ${metodeText}
+Status Bayar : ${statusBayar}
+Biaya        : Rp50.000
+Waktu Daftar : ${getWaktuDaftar()}`;
+}
+
+/* ================= LISTENER ================= */
+document.querySelectorAll("input").forEach(el => {
+    el.addEventListener("change", updateForm);
+    el.addEventListener("input", updateForm);
+});
+
+/* ================= SUBMIT ================= */
+function kirimWA() {
+    localStorage.setItem("dataPendaftaran", preview.textContent);
+    window.open(
+        "https://wa.me/6282142011009?text=" +
+        encodeURIComponent(preview.textContent),
+        "_blank"
+    );
+
+    setTimeout(() => {
+        location.href = "sukses.html";
+    }, 300);
+}
+
+/* ================= QRIS ZOOM ================= */
+function bukaZoom() {
+    zoomQris.classList.remove("hidden");
+}
+function tutupZoom() {
+    zoomQris.classList.add("hidden");
+}
+</script>
+
+</body>
+</html>
